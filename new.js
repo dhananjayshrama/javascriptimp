@@ -1,9 +1,37 @@
-const prompt = require("prompt-sync")();
+// Write and run JavaScript online using this 
+// hosting paratic 
+//scope paratic// the use the call stack  the global genavarment chek the value  the lecsiacal invermet is the local memeory and the  alon with lkecical envemet in this perent 
 
-let age = Number(prompt("Enter your age: "));
+//function a(){
+  //c();
+  //function c(){
+   // console.log(b); 
+ // }
+//}
+//var b =10;
+//a()
 
-if (age >= 18) {
-    console.log("You can drive");
-} else {
-    console.log("You cannot drive");
-}
+
+//1
+//hostinhg
+//var z =10;
+ 
+//function getOm(){
+  //console.log("hosting");
+//}
+//2
+//getName();
+//console.log(x);
+//console.log(getName);
+
+//var x=10;
+// var getName = ()=>{
+
+  //console.log("danny 8 lackpaakage");
+ //}
+
+
+
+
+
+
