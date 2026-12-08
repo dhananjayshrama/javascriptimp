@@ -182,3 +182,336 @@ person1.printFullName.call(person2);   // dhananjay sharma
 //               method -> the object | arrow -> outside this
 // call/apply  : run now, choose "this"
 // bind        : save for later, choose "this"
+// ==============================================
+//promise summary
+ 
+// Small helper: waits for some milliseconds, then gives a value
+function wait(ms, value) {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
+
+// ===============================================
+// 1. WHAT IS A PROMISE?
+// ===============================================
+// A promise is a "result that will come later".
+// Example: you order food. The food is not ready now,
+// but the restaurant PROMISES to give it later.
+//
+// A promise has 3 states:
+//   pending   -> still waiting
+//   fulfilled -> success  (resolve was called)
+//   rejected  -> failed   (reject was called)
+// Once it is fulfilled or rejected, it can never change again.
+
+
+// ===============================================
+// 2. CREATING A PROMISE
+// ===============================================
+function orderFood(isOpen) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (isOpen) {
+        resolve("Pizza is ready");           // success
+      } else {
+        reject(new Error("Shop is closed")); // failure
+      }
+    }, 100);
+  });
+}
+
+
+// ===============================================
+// 3. USING A PROMISE: then, catch, finally
+// ===============================================
+//  .then(fn)    -> runs when promise is successful
+//  .catch(fn)   -> runs when promise fails
+//  .finally(fn) -> runs always (success or fail)
+
+function demoThenCatch() {
+  return orderFood(true)
+    .then((result) => console.log("then:", result))        // Pizza is ready
+    .finally(() => console.log("finally: always runs"))
+    .then(() => orderFood(false))
+    .catch((err) => console.log("catch:", err.message));   // Shop is closed
+}
+
+
+// ===============================================
+// 4. PROMISE CHAINING
+// ===============================================
+// Whatever you RETURN from .then goes to the next .then.
+// If you return a promise, the chain waits for it.
+
+function demoChaining() {
+  return wait(100, 5)
+    .then((n) => {
+      console.log("step 1 got:", n);   // 5
+      return n * 2;                    // normal value
+    })
+    .then((n) => {
+      console.log("step 2 got:", n);   // 10
+      return wait(100, n + 1);         // returns a promise, so it waits
+    })
+    .then((n) => {
+      console.log("step 3 got:", n);   // 11
+    });
+}
+
+
+// ===============================================
+// 5. ERROR HANDLING IN A CHAIN
+// ===============================================
+// If any step fails, JS skips the next .then steps
+// and jumps directly to the nearest .catch
+
+function demoErrorChain() {
+  return Promise.resolve("start")
+    .then((v) => {
+      console.log("A:", v);            // start
+      throw new Error("Something broke");
+    })
+    .then(() => console.log("B: this is skipped"))
+    .catch((err) => {
+      console.log("caught:", err.message);   // Something broke
+      return "recovered";                    // chain continues after catch
+    })
+    .then((v) => console.log("C:", v));      // recovered
+}
+
+
+// ===============================================
+// 6. ASYNC / AWAIT (easy way to write promises)
+// ===============================================
+//  async  -> function always returns a promise
+//  await  -> waits for the promise, then gives the result
+//  Use try/catch to handle errors
+
+async function demoAsyncAwait() {
+  try {
+    const food = await orderFood(true);
+    console.log("await got:", food);        // Pizza is ready
+
+    const food2 = await orderFood(false);   // this fails
+    console.log("never printed", food2);
+  } catch (err) {
+    console.log("try/catch got:", err.message);   // Shop is closed
+  } finally {
+    console.log("async finally");
+  }
+}
+
+
+// ===============================================
+// 7. PROMISE.ALL, ALLSETTLED, RACE, ANY
+// ===============================================
+//  Promise.all        -> waits for ALL to succeed. If one fails, all fail.
+//  Promise.allSettled -> waits for ALL, never fails, gives each status.
+//  Promise.race       -> first one to finish (success OR fail) wins.
+//  Promise.any        -> first one to SUCCEED wins.
+
+async function demoCombinators() {
+  const p1 = wait(300, "slow");
+  const p2 = wait(100, "fast");
+  const p3 = wait(200, "medium");
+
+  // all: runs together, so total time is about 300ms (not 600ms)
+  const all = await Promise.all([p1, p2, p3]);
+  console.log("all:", all);                   // [ 'slow', 'fast', 'medium' ]
+
+  // allSettled: shows result of every promise
+  const failing = Promise.reject(new Error("bad"));
+  const settled = await Promise.allSettled([wait(50, "ok"), failing]);
+  console.log("allSettled:", settled.map((r) => r.status));  // [ 'fulfilled', 'rejected' ]
+
+  // race: fastest wins
+  const raceWinner = await Promise.race([wait(300, "slow"), wait(100, "fast")]);
+  console.log("race:", raceWinner);           // fast
+
+  // any: first success wins (ignores failures)
+  const anyWinner = await Promise.any([
+    Promise.reject(new Error("fail 1")),
+    wait(100, "success"),
+  ]);
+  console.log("any:", anyWinner);             // success
+
+  // all fails if even one fails
+  try {
+    await Promise.all([wait(50, "ok"), Promise.reject(new Error("one failed"))]);
+  } catch (err) {
+    console.log("all failed:", err.message);  // one failed
+  }
+}
+
+
+// ===============================================
+// 8. ORDER OF EXECUTION (event loop)
+// ===============================================
+// 1st -> normal code (synchronous)
+// 2nd -> promise callbacks (microtask queue)
+// 3rd -> setTimeout callbacks (macrotask queue)
+// Promises always run BEFORE setTimeout, even with 0 ms.
+
+function demoOrder() {
+  return new Promise((done) => {
+    console.log("1. start");                                    // 1st
+    setTimeout(() => {
+      console.log("4. setTimeout");                             // last
+      done();
+    }, 0);
+    Promise.resolve().then(() => console.log("3. promise"));    // before setTimeout
+    console.log("2. end");                                      // 2nd
+  });
+}
+
+
+// ===============================================
+// RUN ALL DEMOS ONE BY ONE
+// ===============================================
+async function main() {
+  console.log("----- 3. then / catch / finally -----");
+  await demoThenCatch();
+
+  console.log("\n----- 4. chaining -----");
+  await demoChaining();
+
+  console.log("\n----- 5. error in chain -----");
+  await demoErrorChain();
+
+  console.log("\n----- 6. async / await -----");
+  await demoAsyncAwait();
+
+  console.log("\n----- 7. all / allSettled / race / any -----");
+  await demoCombinators();
+
+  console.log("\n----- 8. order of execution -----");
+  await demoOrder();
+}
+
+main();
+
+
+// ===============================================
+// QUICK SUMMARY
+// ===============================================
+// Promise states : pending -> fulfilled (resolve) or rejected (reject)
+// then / catch   : handle success / handle error
+// finally        : runs always
+// Chaining       : return value goes to next .then
+// async / await  : cleaner way, use try/catch for errors
+// Promise.all    : all must succeed
+// allSettled     : wait for all, get every status
+// race           : first to finish wins
+// any            : first success wins
+// Order          : normal code -> promises -> setTimeout
+
+
+
+// arrya  maping
+ const a = [1,2,3,4,5];
+ 
+ console.log(a);
+ const b = a.map((item) => item * 2);
+ console.log(b);
+
+ const user = [
+  { firstname: "danny", lastname: "sharma", age: 21 },
+  { firstname: "mallika", lastname: "kamble", age: 20 },
+  { firstname: "subod", lastname: "bhandari", age: 15 },
+  { firstname: "yesh", lastname: "chavan", age: 20 },
+];
+
+const output = user.reduce(function (acc, curr) {
+  if (acc[curr.age]) {
+    acc[curr.age] = ++acc[curr.age];
+  } else {
+    acc[curr.age] = 1;
+  }
+  return acc;
+}, {});
+
+console.log(output);
+
+// =====================================================
+// DEBOUNCE
+// Runs the function only AFTER events stop for `delay` ms.
+// Every new call resets the timer.
+// =====================================================
+function debounce(fn, delay) {
+  let timer; // stores the timer id between calls
+
+  return function (...args) {
+    clearTimeout(timer); // cancel the previous timer (reset)
+
+    timer = setTimeout(() => {
+      fn(...args); // run only if no new call came within `delay` ms
+    }, delay);
+  };
+}
+
+// =====================================================
+// THROTTLE
+// Runs the function at most ONCE every `limit` ms.
+// Calls during the cooldown are ignored.
+// =====================================================
+function throttle(fn, limit) {
+  let waiting = false; // true = in cooldown, ignore calls
+
+  return function (...args) {
+    if (waiting) return; // still cooling down, skip this call
+
+    fn(...args);         // run immediately
+    waiting = true;      // start cooldown
+
+    setTimeout(() => {
+      waiting = false;   // cooldown over, allow next call
+    }, limit);
+  };
+}
+
+// =====================================================
+// DEMO
+// =====================================================
+const search = (text) => console.log("DEBOUNCE ran with:", text);
+const scroll = (n) => console.log("THROTTLE ran with:", n);
+
+const debouncedSearch = debounce(search, 500);
+const throttledScroll = throttle(scroll, 200);
+
+// --- Debounce test: 5 quick calls (every 100ms) ---
+// Expected: runs only ONCE, 500ms after the last call, with "hello"
+const words = ["h", "he", "hel", "hell", "hello"];
+words.forEach((w, i) => {
+  setTimeout(() => debouncedSearch(w), i * 100);
+});
+
+// --- Throttle test: a call every 50ms for 1 second ---
+// Expected: runs about 5 times (once per 200ms), not 20
+let count = 0;
+const interval = setInterval(() => {
+  count++;
+  throttledScroll(count);
+  if (count === 20) clearInterval(interval);
+}, 50);
+
+
+
+REACT   ======================================================
+import { useState, useEffect } from "react";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => res.json())
+      .then((data) => setUsers(data));
+  }, []);
+
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>{user.name}</li>
+      ))}
+    </ul>
+  );
+}
