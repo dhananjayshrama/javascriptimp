@@ -1,6 +1,9 @@
 // ===============================================
 // JAVASCRIPT NOTES (simple language)
-// Topics: Scope, Hoisting, this, call/apply/bind
+// Topics: Scope, Hoisting, this, call/apply/bind,
+//         Promises, map/reduce, Debounce/Throttle,
+//         5 Array problems
+// Run with:  node new.js
 // ===============================================
 
 
@@ -27,18 +30,15 @@ a();                         // 10
 // ===============================================
 // 2. HOISTING
 // ===============================================
-// Before running the code, JS keeps memory ready for
-// all variables and functions.
-//
 //  var            -> value is undefined at the start
 //  function       -> the full function is saved, so you can call it early
 //  arrow function -> it is a variable, so it is undefined at the start
 //  let / const    -> cannot be used before the line (gives error)
 
 // Normal function: works before it is written
-getOm();                     // hosting works
+getOm();                     // hoisting works
 function getOm() {
-  console.log("hosting works");
+  console.log("hoisting works");
 }
 
 // var: no error, but value is undefined
@@ -96,7 +96,7 @@ showThisStrict();
 const obj = {
   a: 10,
   x: function () {
-    console.log(this);                // { a: 10, x: [Function] }
+    console.log(this);                // { a: 10, x: [Function: x] }
     console.log(this.a);              // 10
   },
 };
@@ -117,8 +117,6 @@ obj2.show();
 // ===============================================
 // 4. call, apply, bind
 // ===============================================
-// They let us choose what "this" will be.
-//
 //  call  -> runs now, arguments one by one
 //  apply -> runs now, arguments inside an array
 //  bind  -> does not run now, gives a new function to run later
@@ -154,7 +152,6 @@ later();                                          // run when you want
 // 5. FUNCTION BORROWING
 // ===============================================
 // One object uses the function of another object with call.
-// Write once, use for many objects.
 
 const person1 = {
   firstName: "danny",
@@ -174,7 +171,7 @@ person1.printFullName.call(person2);   // dhananjay sharma
 
 
 // ===============================================
-// QUICK SUMMARY
+// QUICK SUMMARY (scope, hoisting, this)
 // ===============================================
 // Scope chain : local -> parent -> global
 // Hoisting    : var = undefined, function = full, let/const = error
@@ -182,31 +179,22 @@ person1.printFullName.call(person2);   // dhananjay sharma
 //               method -> the object | arrow -> outside this
 // call/apply  : run now, choose "this"
 // bind        : save for later, choose "this"
-// ==============================================
-//promise summary
- 
+
+
+// ===============================================
+// PROMISE SUMMARY
+// ===============================================
+
 // Small helper: waits for some milliseconds, then gives a value
 function wait(ms, value) {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-// ===============================================
-// 1. WHAT IS A PROMISE?
-// ===============================================
 // A promise is a "result that will come later".
-// Example: you order food. The food is not ready now,
-// but the restaurant PROMISES to give it later.
-//
-// A promise has 3 states:
-//   pending   -> still waiting
-//   fulfilled -> success  (resolve was called)
-//   rejected  -> failed   (reject was called)
-// Once it is fulfilled or rejected, it can never change again.
+// States: pending -> fulfilled (resolve) or rejected (reject)
+// Once fulfilled or rejected, it can never change again.
 
-
-// ===============================================
-// 2. CREATING A PROMISE
-// ===============================================
+// ---------- 2. CREATING A PROMISE ----------
 function orderFood(isOpen) {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -219,14 +207,10 @@ function orderFood(isOpen) {
   });
 }
 
-
-// ===============================================
-// 3. USING A PROMISE: then, catch, finally
-// ===============================================
+// ---------- 3. then, catch, finally ----------
 //  .then(fn)    -> runs when promise is successful
 //  .catch(fn)   -> runs when promise fails
 //  .finally(fn) -> runs always (success or fail)
-
 function demoThenCatch() {
   return orderFood(true)
     .then((result) => console.log("then:", result))        // Pizza is ready
@@ -235,13 +219,9 @@ function demoThenCatch() {
     .catch((err) => console.log("catch:", err.message));   // Shop is closed
 }
 
-
-// ===============================================
-// 4. PROMISE CHAINING
-// ===============================================
+// ---------- 4. PROMISE CHAINING ----------
 // Whatever you RETURN from .then goes to the next .then.
 // If you return a promise, the chain waits for it.
-
 function demoChaining() {
   return wait(100, 5)
     .then((n) => {
@@ -257,13 +237,9 @@ function demoChaining() {
     });
 }
 
-
-// ===============================================
-// 5. ERROR HANDLING IN A CHAIN
-// ===============================================
+// ---------- 5. ERROR HANDLING IN A CHAIN ----------
 // If any step fails, JS skips the next .then steps
 // and jumps directly to the nearest .catch
-
 function demoErrorChain() {
   return Promise.resolve("start")
     .then((v) => {
@@ -278,14 +254,10 @@ function demoErrorChain() {
     .then((v) => console.log("C:", v));      // recovered
 }
 
-
-// ===============================================
-// 6. ASYNC / AWAIT (easy way to write promises)
-// ===============================================
+// ---------- 6. ASYNC / AWAIT ----------
 //  async  -> function always returns a promise
 //  await  -> waits for the promise, then gives the result
 //  Use try/catch to handle errors
-
 async function demoAsyncAwait() {
   try {
     const food = await orderFood(true);
@@ -300,15 +272,11 @@ async function demoAsyncAwait() {
   }
 }
 
-
-// ===============================================
-// 7. PROMISE.ALL, ALLSETTLED, RACE, ANY
-// ===============================================
+// ---------- 7. PROMISE.ALL, ALLSETTLED, RACE, ANY ----------
 //  Promise.all        -> waits for ALL to succeed. If one fails, all fail.
 //  Promise.allSettled -> waits for ALL, never fails, gives each status.
 //  Promise.race       -> first one to finish (success OR fail) wins.
 //  Promise.any        -> first one to SUCCEED wins.
-
 async function demoCombinators() {
   const p1 = wait(300, "slow");
   const p2 = wait(100, "fast");
@@ -342,15 +310,10 @@ async function demoCombinators() {
   }
 }
 
-
-// ===============================================
-// 8. ORDER OF EXECUTION (event loop)
-// ===============================================
+// ---------- 8. ORDER OF EXECUTION (event loop) ----------
 // 1st -> normal code (synchronous)
 // 2nd -> promise callbacks (microtask queue)
 // 3rd -> setTimeout callbacks (macrotask queue)
-// Promises always run BEFORE setTimeout, even with 0 ms.
-
 function demoOrder() {
   return new Promise((done) => {
     console.log("1. start");                                    // 1st
@@ -363,37 +326,7 @@ function demoOrder() {
   });
 }
 
-
-// ===============================================
-// RUN ALL DEMOS ONE BY ONE
-// ===============================================
-async function main() {
-  console.log("----- 3. then / catch / finally -----");
-  await demoThenCatch();
-
-  console.log("\n----- 4. chaining -----");
-  await demoChaining();
-
-  console.log("\n----- 5. error in chain -----");
-  await demoErrorChain();
-
-  console.log("\n----- 6. async / await -----");
-  await demoAsyncAwait();
-
-  console.log("\n----- 7. all / allSettled / race / any -----");
-  await demoCombinators();
-
-  console.log("\n----- 8. order of execution -----");
-  await demoOrder();
-}
-
-main();
-
-
-// ===============================================
-// QUICK SUMMARY
-// ===============================================
-// Promise states : pending -> fulfilled (resolve) or rejected (reject)
+// Promise summary:
 // then / catch   : handle success / handle error
 // finally        : runs always
 // Chaining       : return value goes to next .then
@@ -405,31 +338,38 @@ main();
 // Order          : normal code -> promises -> setTimeout
 
 
+// ===============================================
+// ARRAY MAP and REDUCE
+// ===============================================
+// NOTE: names were changed (a -> numbers, b -> doubled)
+// because "a" and "b" are already used above.
+function demoMapReduce() {
+  const numbers = [1, 2, 3, 4, 5];
+  console.log(numbers);                              // [ 1, 2, 3, 4, 5 ]
 
-// arrya  maping
- const a = [1,2,3,4,5];
- 
- console.log(a);
- const b = a.map((item) => item * 2);
- console.log(b);
+  const doubled = numbers.map((item) => item * 2);
+  console.log(doubled);                              // [ 2, 4, 6, 8, 10 ]
 
- const user = [
-  { firstname: "danny", lastname: "sharma", age: 21 },
-  { firstname: "mallika", lastname: "kamble", age: 20 },
-  { firstname: "subod", lastname: "bhandari", age: 15 },
-  { firstname: "yesh", lastname: "chavan", age: 20 },
-];
+  const users = [
+    { firstname: "danny", lastname: "sharma", age: 21 },
+    { firstname: "mallika", lastname: "kamble", age: 20 },
+    { firstname: "subod", lastname: "bhandari", age: 15 },
+    { firstname: "yesh", lastname: "chavan", age: 20 },
+  ];
 
-const output = user.reduce(function (acc, curr) {
-  if (acc[curr.age]) {
-    acc[curr.age] = ++acc[curr.age];
-  } else {
-    acc[curr.age] = 1;
-  }
-  return acc;
-}, {});
+  // Count how many users have each age
+  const output = users.reduce(function (acc, curr) {
+    if (acc[curr.age]) {
+      acc[curr.age] = ++acc[curr.age];
+    } else {
+      acc[curr.age] = 1;
+    }
+    return acc;
+  }, {});
 
-console.log(output);
+  console.log(output);                               // { '15': 1, '20': 2, '21': 1 }
+}
+
 
 // =====================================================
 // DEBOUNCE
@@ -468,50 +408,200 @@ function throttle(fn, limit) {
   };
 }
 
-// =====================================================
-// DEMO
-// =====================================================
-const search = (text) => console.log("DEBOUNCE ran with:", text);
-const scroll = (n) => console.log("THROTTLE ran with:", n);
+// DEMO (wrapped in a function so it runs in order)
+function demoDebounceThrottle() {
+  return new Promise((done) => {
+    const search = (text) => console.log("DEBOUNCE ran with:", text);
+    const onScroll = (n) => console.log("THROTTLE ran with:", n);
 
-const debouncedSearch = debounce(search, 500);
-const throttledScroll = throttle(scroll, 200);
+    const debouncedSearch = debounce(search, 500);
+    const throttledScroll = throttle(onScroll, 200);
 
-// --- Debounce test: 5 quick calls (every 100ms) ---
-// Expected: runs only ONCE, 500ms after the last call, with "hello"
-const words = ["h", "he", "hel", "hell", "hello"];
-words.forEach((w, i) => {
-  setTimeout(() => debouncedSearch(w), i * 100);
-});
+    // Debounce test: 5 quick calls (every 100ms)
+    // Expected: runs only ONCE, 500ms after the last call, with "hello"
+    const words = ["h", "he", "hel", "hell", "hello"];
+    words.forEach((w, i) => {
+      setTimeout(() => debouncedSearch(w), i * 100);
+    });
 
-// --- Throttle test: a call every 50ms for 1 second ---
-// Expected: runs about 5 times (once per 200ms), not 20
-let count = 0;
-const interval = setInterval(() => {
-  count++;
-  throttledScroll(count);
-  if (count === 20) clearInterval(interval);
-}, 50);
-
-
-
-REACT   ======================================================
-import { useState, useEffect } from "react";
-
-export default function App() {
-  const [users, setUsers] = useState([]);
-
-  useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => res.json())
-      .then((data) => setUsers(data));
-  }, []);
-
-  return (
-    <ul>
-      {users.map((user) => (
-        <li key={user.id}>{user.name}</li>
-      ))}
-    </ul>
-  );
+    // Throttle test: a call every 50ms for 1 second
+    // Expected: runs about 5 times (once per 200ms), not 20
+    let count = 0;
+    const interval = setInterval(() => {
+      count++;
+      throttledScroll(count);
+      if (count === 20) {
+        clearInterval(interval);
+        setTimeout(done, 600); // wait so the debounce output also prints
+      }
+    }, 50);
+  });
 }
+
+
+// ============================================================
+//  5 CLASSIC ARRAY PROBLEMS
+//  1. Two Sum                      -> HashMap
+//  2. Best Time to Buy/Sell Stock  -> Greedy / One Pass
+//  3. Contains Duplicate           -> HashSet
+//  4. Product of Array Except Self -> Prefix / Suffix
+//  5. Maximum Subarray             -> Kadane's Algorithm
+// ============================================================
+
+/* ------------------------------------------------------------
+   1. TWO SUM  (HashMap)
+   IDEA : For every number, the "partner" we need is
+          (target - number). We remember numbers we have
+          already seen in a Map, so finding a partner is fast.
+   EXAMPLE : nums = [2, 7, 11, 15], target = 9
+             i=0 -> num=2, need=7, map is empty -> store {2:0}
+             i=1 -> num=7, need=2, map HAS 2 (index 0) -> [0, 1]
+------------------------------------------------------------ */
+function twoSum(nums, target) {
+  const map = new Map();                 // number -> its index
+
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];       // the partner we are looking for
+
+    if (map.has(need)) {                 // did we already see the partner?
+      return [map.get(need), i];         // yes -> return both indexes
+    }
+
+    map.set(nums[i], i);                 // no -> remember current number
+  }
+
+  return [];                             // no pair found
+}
+
+/* ------------------------------------------------------------
+   2. BEST TIME TO BUY AND SELL STOCK  (Greedy / One Pass)
+   IDEA : Remember the cheapest price so far. On each day check
+          the profit if we sold today. Keep the biggest profit.
+   EXAMPLE : prices = [7, 1, 5, 3, 6, 4] -> answer 5 (buy 1, sell 6)
+------------------------------------------------------------ */
+function maxProfit(prices) {
+  let minPrice = Infinity;               // cheapest price seen so far
+  let bestProfit = 0;                    // best profit so far
+
+  for (const price of prices) {
+    if (price < minPrice) {
+      minPrice = price;                  // cheaper day to BUY
+    } else {
+      const profit = price - minPrice;   // profit if we SELL today
+      bestProfit = Math.max(bestProfit, profit);
+    }
+  }
+
+  return bestProfit;
+}
+
+/* ------------------------------------------------------------
+   3. CONTAINS DUPLICATE  (HashSet)
+   IDEA : A Set stores only unique values. If the current number
+          is already in the Set, it is a duplicate.
+   EXAMPLE : [1, 2, 3, 1] -> true
+------------------------------------------------------------ */
+function containsDuplicate(nums) {
+  const seen = new Set();                // numbers already visited
+
+  for (const num of nums) {
+    if (seen.has(num)) {
+      return true;                       // seen before -> duplicate
+    }
+    seen.add(num);                       // first time -> remember it
+  }
+
+  return false;                          // no repeats found
+}
+
+/* ------------------------------------------------------------
+   4. PRODUCT OF ARRAY EXCEPT SELF  (Prefix / Suffix)
+   IDEA : answer[i] = (product LEFT of i) x (product RIGHT of i)
+          Pass 1 (left to right) fills left products.
+          Pass 2 (right to left) multiplies in right products.
+   EXAMPLE : [1, 2, 3, 4]
+             after pass 1 -> [1, 1, 2, 6]
+             after pass 2 -> [24, 12, 8, 6]
+------------------------------------------------------------ */
+function productExceptSelf(nums) {
+  const n = nums.length;
+  const result = new Array(n).fill(1);
+
+  // Pass 1: left -> right (prefix products)
+  let prefix = 1;
+  for (let i = 0; i < n; i++) {
+    result[i] = prefix;                  // product of everything to the left
+    prefix *= nums[i];                   // include nums[i] for next index
+  }
+
+  // Pass 2: right -> left (suffix products)
+  let suffix = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    result[i] *= suffix;                 // multiply by product on the right
+    suffix *= nums[i];                   // include nums[i] for next index
+  }
+
+  return result;
+}
+
+/* ------------------------------------------------------------
+   5. MAXIMUM SUBARRAY  (Kadane's Algorithm)
+   IDEA : At each element either extend the previous subarray
+          or start a new one here. Keep the best sum seen.
+   EXAMPLE : [-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6 ([4, -1, 2, 1])
+------------------------------------------------------------ */
+function maxSubArray(nums) {
+  let currentSum = nums[0];              // best sum ending at current position
+  let maxSum = nums[0];                  // best sum found overall
+
+  for (let i = 1; i < nums.length; i++) {
+    currentSum = Math.max(nums[i], currentSum + nums[i]);  // extend or restart
+    maxSum = Math.max(maxSum, currentSum);                 // keep the best
+  }
+
+  return maxSum;
+}
+
+function demoArrayProblems() {
+  console.log("1. Two Sum:", twoSum([2, 7, 11, 15], 9));                    // [0, 1]
+  console.log("2. Max Profit:", maxProfit([7, 1, 5, 3, 6, 4]));             // 5
+  console.log("3. Contains Duplicate:", containsDuplicate([1, 2, 3, 1]));   // true
+  console.log("3. Contains Duplicate:", containsDuplicate([1, 2, 3, 4]));   // false
+  console.log("4. Product Except Self:", productExceptSelf([1, 2, 3, 4]));  // [24, 12, 8, 6]
+  console.log("5. Max Subarray:", maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4])); // 6
+}
+
+
+// ===============================================
+// RUN ALL DEMOS ONE BY ONE
+// ===============================================
+async function main() {
+  console.log("\n----- Promise: then / catch / finally -----");
+  await demoThenCatch();
+
+  console.log("\n----- Promise: chaining -----");
+  await demoChaining();
+
+  console.log("\n----- Promise: error in chain -----");
+  await demoErrorChain();
+
+  console.log("\n----- Promise: async / await -----");
+  await demoAsyncAwait();
+
+  console.log("\n----- Promise: all / allSettled / race / any -----");
+  await demoCombinators();
+
+  console.log("\n----- Promise: order of execution -----");
+  await demoOrder();
+
+  console.log("\n----- map / reduce -----");
+  demoMapReduce();
+
+  console.log("\n----- debounce / throttle -----");
+  await demoDebounceThrottle();
+
+  console.log("\n----- 5 array problems -----");
+  demoArrayProblems();
+}
+
+main();
