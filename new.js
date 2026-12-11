@@ -605,3 +605,94 @@ async function main() {
 }
 
 main();
+// 1. Two Sum (HashMap)
+function twoSum(nums, target) {
+  const map = new Map(); // value -> index
+
+  for (let i = 0; i < nums.length; i++) {
+    const complement = target - nums[i];
+
+    if (map.has(complement)) {
+      return [map.get(complement), i];
+    }
+
+    map.set(nums[i], i);
+  }
+
+  return [];
+}
+
+// 2. Best Time to Buy and Sell Stock (Greedy / One Pass)
+function maxProfit(prices) {
+  let minPrice = Infinity;
+  let maxProfit = 0;
+
+  for (const price of prices) {
+    if (price < minPrice) {
+      minPrice = price;
+    } else {
+      maxProfit = Math.max(maxProfit, price - minPrice);
+    }
+  }
+
+  return maxProfit;
+}
+
+// 3. Contains Duplicate (HashSet)
+function containsDuplicate(nums) {
+  const seen = new Set();
+
+  for (const num of nums) {
+    if (seen.has(num)) {
+      return true;
+    }
+    seen.add(num);
+  }
+
+  return false;
+}
+
+// 4. Product of Array Except Self (Prefix / Suffix)
+function productExceptSelf(nums) {
+  const n = nums.length;
+  const result = new Array(n).fill(1);
+
+  let prefix = 1;
+  for (let i = 0; i < n; i++) {
+    result[i] = prefix;
+    prefix *= nums[i];
+  }
+
+  let suffix = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    result[i] *= suffix;
+    suffix *= nums[i];
+  }
+
+  return result;
+}
+
+// 5. Maximum Subarray (Kadane's Algorithm)
+function maxSubArray(nums) {
+  let currentSum = nums[0]; // best sum ending at current position
+  let maxSum = nums[0];     // best sum seen so far
+
+  for (let i = 1; i < nums.length; i++) {
+    const num = nums[i];
+
+    // continue old subarray OR start a new one
+    currentSum = Math.max(num, currentSum + num);
+
+    // update overall best
+    maxSum = Math.max(maxSum, currentSum);
+  }
+
+  return maxSum;
+}
+
+// ---------- Test them ----------
+console.log(twoSum([2, 7, 11, 15], 9));                 // [0, 1]
+console.log(maxProfit([7, 1, 5, 3, 6, 4]));             // 5
+console.log(containsDuplicate([1, 2, 3, 1]));           // true
+console.log(productExceptSelf([1, 2, 3, 4]));           // [24, 12, 8, 6]
+console.log(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4])); // 6
