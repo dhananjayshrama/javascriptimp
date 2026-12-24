@@ -1,113 +1,146 @@
+// =====================================================
 // Week 1: Hash Map / Set
-// Definition: Remember values you have already seen.
-// Clues: duplicate, frequency, seen before
-// Tip: O(n) time, O(n) space. Check the map before adding.
-// On LeetCode, copy and submit only ONE function at a time.
+// =====================================================
+// Set = stores unique values            -> add(), has()
+// Map = stores key -> value pairs       -> set(), get(), has()
+// Both find a value in O(1) time on average.
+// Clues in a question: "duplicate", "count", "seen before",
+// "pair", "group".
 
 
-// ---------- 217. Contains Duplicate (Easy) ----------
-// Definition: Return true if any value appears more than once.
-// Time: O(n), Space: O(n)
+/* ---------- 217. Contains Duplicate (Easy) ----------
+   Question: Return true if any number appears twice.
+
+   Slow way: compare every number with every other -> O(n^2)
+   Fast way: remember numbers in a Set -> O(n)
+
+   Dry run: nums = [4, 5, 4]
+     num = 4 -> not in Set -> add    Set {4}
+     num = 5 -> not in Set -> add    Set {4, 5}
+     num = 4 -> in Set     -> return true
+
+   Common mistake: adding BEFORE checking.
+   Then every number looks like a duplicate.
+
+   Time: O(n), Space: O(n)
+*/
 var containsDuplicate = function (nums) {
-    // A Set stores the numbers we have already seen
-    const seen = new Set();
+    const seen = new Set();          // numbers seen so far
 
-    // Visit each number one at a time
-    for (const num of nums) {
-        // If it is already in the Set, we found a duplicate
-        if (seen.has(num)) {
-            return true;
+    for (const num of nums) {        // one number at a time
+        if (seen.has(num)) {         // seen already?
+            return true;             // duplicate, stop here
         }
-        // Otherwise remember this number
-        seen.add(num);
+        seen.add(num);               // remember it
     }
 
-    // The loop finished, so every number is unique
-    return false;
+    return false;                    // all were unique
 };
 
 
-// ---------- 242. Valid Anagram (Easy) ----------
-// Definition: Return true if t uses exactly the same letters as s.
-// Time: O(n), Space: O(n)
+/* ---------- 242. Valid Anagram (Easy) ----------
+   Question: Can the letters of s be rearranged to make t?
+
+   Idea: count letters in s, then use them up with t.
+
+   Dry run: s = "cat", t = "act"
+     after counting s -> c:1, a:1, t:1
+     t: 'a' -> a:0
+     t: 'c' -> c:0
+     t: 't' -> t:0    -> return true
+
+   Failing case: s = "rat", t = "car"
+     'c' is not in the Map -> return false
+
+   Common mistake: skipping the length check.
+   s = "ab", t = "a" would wrongly return true.
+
+   Time: O(n), Space: O(k), k = number of different letters
+*/
 var isAnagram = function (s, t) {
-    // Anagrams must have the same length
-    if (s.length !== t.length) {
+    if (s.length !== t.length) {     // sizes must match
         return false;
     }
 
-    // A Map stores: letter -> how many times it is still unused
-    const count = new Map();
+    const count = new Map();         // letter -> count
 
-    // Count every letter in s
     for (const ch of s) {
-        count.set(ch, (count.get(ch) || 0) + 1);
+        count.set(ch, (count.get(ch) || 0) + 1);  // add 1
     }
 
-    // Use up the counts with the letters of t
     for (const ch of t) {
-        // Letter is missing or already used up, so not an anagram
-        if (!count.get(ch)) {
+        if (!count.get(ch)) {        // missing or 0
             return false;
         }
-        // Use one copy of this letter
-        count.set(ch, count.get(ch) - 1);
+        count.set(ch, count.get(ch) - 1);         // subtract 1
     }
 
-    // All letters matched
     return true;
 };
 
 
-// ---------- 1. Two Sum (Easy) ----------
-// Definition: Return the indexes of the two numbers that add up to target.
-// Time: O(n), Space: O(n)
+/* ---------- 1. Two Sum (Easy) ----------
+   Question: Return positions of two numbers that sum to target.
+
+   Idea: if current number is 2 and target is 9,
+   we only need to know whether 7 came earlier.
+
+   Dry run: nums = [3, 2, 4], target = 6
+     i=0: need 3 -> not saved -> save 3 at 0
+     i=1: need 4 -> not saved -> save 2 at 1
+     i=2: need 2 -> saved at 1 -> return [1, 2]
+
+   Common mistake: saving before checking.
+   At i=0 the number 3 would pair with itself.
+
+   Time: O(n), Space: O(n)
+*/
 var twoSum = function (nums, target) {
-    // A Map stores: number -> its index
-    const map = new Map();
+    const map = new Map();                 // number -> position
 
-    // Loop with an index, because the answer needs indexes
     for (let i = 0; i < nums.length; i++) {
-        // The number we need to reach the target
-        const need = target - nums[i];
+        const need = target - nums[i];     // partner number
 
-        // Check the Map BEFORE adding, so we never use one element twice
-        if (map.has(need)) {
-            return [map.get(need), i];
+        if (map.has(need)) {               // partner seen?
+            return [map.get(need), i];     // both positions
         }
 
-        // Remember the current number and its index
-        map.set(nums[i], i);
+        map.set(nums[i], i);               // save current
     }
 
-    // No pair found
-    return [];
+    return [];                             // no pair
 };
 
 
-// ---------- 49. Group Anagrams (Medium) * ----------
-// Definition: Put words made of the same letters into one group.
-// Idea: Anagrams look the same when their letters are sorted,
-// so the sorted word is the key of the group.
-// Time: O(n * k log k), Space: O(n * k)
+/* ---------- 49. Group Anagrams (Medium) ----------
+   Question: Group the words that are anagrams.
+
+   Idea: anagrams become identical after sorting.
+
+   Dry run: ["eat", "tan", "tea"]
+     "eat" -> key "aet" -> { aet: [eat] }
+     "tan" -> key "ant" -> { aet: [eat], ant: [tan] }
+     "tea" -> key "aet" -> { aet: [eat, tea], ant: [tan] }
+   Result: [["eat","tea"], ["tan"]]
+
+   Common mistake: word.sort() does not work on a string.
+   Split it into letters first.
+
+   n = number of words, k = longest word length
+   Time: O(n * k log k), Space: O(n * k)
+*/
 var groupAnagrams = function (strs) {
-    // A Map stores: sorted letters -> list of matching words
-    const map = new Map();
+    const map = new Map();                 // key -> group
 
-    // Visit each word one at a time
     for (const word of strs) {
-        // Sort the letters, so anagrams get the same key ("eat" -> "aet")
-        const key = word.split("").sort().join("");
+        const key = word.split("").sort().join("");  // sorted word
 
-        // Create an empty group for a new key
-        if (!map.has(key)) {
-            map.set(key, []);
+        if (!map.has(key)) {               // new key
+            map.set(key, []);              // empty group
         }
 
-        // Add the original word to its group
-        map.get(key).push(word);
+        map.get(key).push(word);           // add original word
     }
 
-    // Return only the groups, as an array
-    return Array.from(map.values());
+    return Array.from(map.values());       // only the groups
 };
